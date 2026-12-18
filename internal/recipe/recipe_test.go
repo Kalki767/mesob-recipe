@@ -391,7 +391,7 @@ func TestCountByCategory(t *testing.T) {
 	}
 }
 
-func TestStoreConcurrentAdd(t *testing.T){
+func TestStoreConcurrentAdd(t *testing.T) {
 	store := NewRecipeStore()
 	recipe, err := NewRecipe("  Doro Wot  ", 100,
 		[]Step{{Task: "  Chop the onion  ", Minutes: 10}, {Task: "Cook", Minutes: 12}},
@@ -402,17 +402,17 @@ func TestStoreConcurrentAdd(t *testing.T){
 		t.Fatalf("unexpected error %s", err)
 	}
 	var wg sync.WaitGroup
-	for range 100{
-		wg.Go(func(){
+	for range 100 {
+		wg.Go(func() {
 			store.Add(recipe)
 		})
-		wg.Go(func ()  {
+		wg.Go(func() {
 			store.List()
 		})
 	}
 	wg.Wait()
 	recipes := store.List()
-	if len(recipes) != 100{
+	if len(recipes) != 100 {
 		t.Errorf("expected 100 recipes, found %d", len(recipes))
 	}
 

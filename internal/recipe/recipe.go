@@ -13,17 +13,18 @@ const santimPerBirr = 100
 // ============================================================================
 // Ingredient & Step: Models & Validation
 // ============================================================================
+var ErrNotFound = errors.New("recipe not found")
 
 type Ingredient struct {
-	Name    string `json:"name"`
+	Name    string  `json:"name"`
 	Amount  float64 `json:"amount"`
-	Unit    string `json:"unit"`
-	ToTaste bool `json:"to_taste"`
+	Unit    string  `json:"unit"`
+	ToTaste bool    `json:"to_taste"`
 }
 
 type Step struct {
 	Task    string `json:"task"`
-	Minutes int `json:"minutes"`
+	Minutes int    `json:"minutes"`
 }
 
 func validateStep(step Step) error {
@@ -63,20 +64,20 @@ type Recipe struct {
 }
 
 type RecipeView struct {
-	ID int `json:"id"`
-	Title string `json:"title"`
-	PriceInSantim int `json:"price_in_santim"`
-	Steps         []Step `json:"steps"`
-	TotalMinutes  int `json:"total_minutes"`
-	Category      string `json:"category"`
+	ID            int          `json:"id"`
+	Title         string       `json:"title"`
+	PriceInSantim int          `json:"price_in_santim"`
+	Steps         []Step       `json:"steps"`
+	TotalMinutes  int          `json:"total_minutes"`
+	Category      string       `json:"category"`
 	Ingredients   []Ingredient `json:"ingredients"`
 }
 
 type RecipeSummary struct {
-	ID int `json:"id"`
-	Title string `json:"title"`
-	PriceInSantim int `json:"price_in_santim"`
-	TotalMinutes  int `json:"total_minutes"`
+	ID            int    `json:"id"`
+	Title         string `json:"title"`
+	PriceInSantim int    `json:"price_in_santim"`
+	TotalMinutes  int    `json:"total_minutes"`
 	Category      string `json:"category"`
 }
 
@@ -192,7 +193,7 @@ func (r *Recipe) DisplayRecipe() {
 type RecipeStore struct {
 	nextID  int
 	recipes map[int]*Recipe
-	mu sync.Mutex
+	mu      sync.Mutex
 }
 
 func NewRecipeStore() *RecipeStore {
@@ -212,16 +213,16 @@ func (r *RecipeStore) Get(id int) (*RecipeView, error) {
 	defer r.mu.Unlock()
 	foundRecipe, ok := r.recipes[id]
 	if !ok {
-		return nil, errors.New("recipe was not found")
+		return nil, ErrNotFound
 	}
 	viewRecipe := &RecipeView{
-		ID: id,
-		Title: foundRecipe.title,
+		ID:            id,
+		Title:         foundRecipe.title,
 		PriceInSantim: foundRecipe.priceInSantim,
-		Steps: slices.Clone(foundRecipe.steps),
-		TotalMinutes: foundRecipe.totalMinutes,
-		Category: foundRecipe.category,
-		Ingredients: slices.Clone(foundRecipe.ingredients),
+		Steps:         slices.Clone(foundRecipe.steps),
+		TotalMinutes:  foundRecipe.totalMinutes,
+		Category:      foundRecipe.category,
+		Ingredients:   slices.Clone(foundRecipe.ingredients),
 	}
 	return viewRecipe, nil
 }
@@ -230,7 +231,7 @@ func (r *RecipeStore) Delete(id int) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if _, ok := r.recipes[id]; !ok {
-		return errors.New("can't delete non existing recipe")
+		return ErrNotFound
 	}
 	delete(r.recipes, id)
 	return nil
@@ -241,14 +242,14 @@ func (r *RecipeStore) List() []*RecipeSummary {
 	defer r.mu.Unlock()
 	recipeIds := r.buildList()
 	recipes := []*RecipeSummary{}
-	for _, id := range recipeIds{
+	for _, id := range recipeIds {
 		recipeSummary := r.buildRecipeSummary(id)
 		recipes = append(recipes, recipeSummary)
 	}
 	return recipes
-	
+
 }
-func (r *RecipeStore) buildList() []int{
+func (r *RecipeStore) buildList() []int {
 	recipes := []int{}
 	start := 1
 	for start <= r.nextID {
@@ -261,14 +262,14 @@ func (r *RecipeStore) buildList() []int{
 	return recipes
 }
 
-func (r * RecipeStore) buildRecipeSummary(id int) *RecipeSummary{
+func (r *RecipeStore) buildRecipeSummary(id int) *RecipeSummary {
 	recipe := r.recipes[id]
 	recipeSummary := &RecipeSummary{
-		ID: id,
+		ID:            id,
 		PriceInSantim: recipe.priceInSantim,
-		TotalMinutes: recipe.totalMinutes,
-		Title: recipe.title,
-		Category: recipe.category,
+		TotalMinutes:  recipe.totalMinutes,
+		Title:         recipe.title,
+		Category:      recipe.category,
 	}
 
 	return recipeSummary
